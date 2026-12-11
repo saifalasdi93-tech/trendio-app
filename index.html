@@ -6,129 +6,390 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0A0A0A" />
-  <title>TRENDIO</title>
+  <title>TRENDIO — اترك أثرك</title>
+
+  <!-- Leaflet Interactive Map (Real OpenStreetMap Tiles) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="app-shell">
+  <div class="app-frame">
     <!-- Top Header -->
-    <header class="top-bar">
-      <div class="brand-badge">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <h1 class="brand-name">TRENDIO</h1>
+    <header class="top-header" id="topHeader">
+      <div class="brand-group">
+        <span class="brand-pulse"></span>
+        <span class="brand-logo">TRENDIO</span>
+        <span class="beta-tag">نسخة تجريبية</span>
       </div>
 
-      <button id="privacyToggleBtn" class="privacy-pill" type="button" aria-label="تحديد الخصوصية">
-        <span class="privacy-icon" id="privacyIcon">🌐</span>
-        <span class="privacy-label" id="privacyLabel">عام</span>
-        <span class="privacy-chevron">▾</span>
-      </button>
+      <div class="header-actions">
+        <button class="icon-btn map-shortcut-btn" id="openMapQuickBtn" title="TRENDIO MAP">
+          <span>📍</span>
+          <span>الخريطة</span>
+        </button>
+        <button class="icon-btn" id="openLiveDemoBtn" title="البث المباشر">
+          <span>🔴</span>
+          <span>مباشر</span>
+        </button>
+      </div>
     </header>
 
-    <!-- Privacy Dropdown Sheet -->
-    <section id="privacyMenu" class="privacy-menu hidden" aria-label="خيارات الخصوصية">
-      <p class="privacy-menu-title">من يمكنه مشاهدة اللقطة؟</p>
-      <button class="privacy-option active" type="button" data-value="public" data-label="عام" data-icon="🌐">
-        <span class="opt-main">
-          <span class="opt-icon">🌐</span>
-          <span>
-            <strong>عام</strong>
-            <small>يظهر للجميع على TRENDIO</small>
-          </span>
-        </span>
-        <span class="opt-check">✓</span>
-      </button>
+    <!-- Main Views Container -->
+    <main class="views-container">
+      <!-- 1. HOME VIEW -->
+      <section class="view active" id="view-home">
+        <!-- Stories Bar -->
+        <div class="stories-strip" id="storiesStrip"></div>
 
-      <button class="privacy-option" type="button" data-value="friends" data-label="الأصدقاء" data-icon="👥">
-        <span class="opt-main">
-          <span class="opt-icon">👥</span>
-          <span>
-            <strong>الأصدقاء</strong>
-            <small>المتابعون والأصدقاء فقط</small>
-          </span>
-        </span>
-        <span class="opt-check">✓</span>
-      </button>
+        <!-- TRENDIO MAP Hero Banner -->
+        <div class="map-hero-card">
+          <div class="map-hero-text">
+            <div class="map-hero-badge">TRENDIO MAP • ميزة أساسية</div>
+            <h2>«مو بس تنشر لحظتك، تترك أثراً في المكان.»</h2>
+            <p>استكشف الآثار الحية في بغداد والأماكن القريبة أو اترك أثرك الآن.</p>
+          </div>
+          <button class="btn-yellow" id="heroOpenMapBtn">افتح الخريطة 📍</button>
+        </div>
 
-      <button class="privacy-option" type="button" data-value="only_me" data-label="أنا فقط" data-icon="🔒">
-        <span class="opt-main">
-          <span class="opt-icon">🔒</span>
-          <span>
-            <strong>أنا فقط</strong>
-            <small>محفوظ بشكل خاص لك</small>
-          </span>
-        </span>
-        <span class="opt-check">✓</span>
-      </button>
-    </section>
+        <!-- Feed List -->
+        <div class="feed-list" id="homeFeedList"></div>
+      </section>
 
-    <!-- Live Camera View -->
-    <section id="cameraStage" class="camera-stage">
-      <video id="cameraVideo" autoplay playsinline muted></video>
-      <canvas id="captureCanvas" class="hidden"></canvas>
+      <!-- 2. EXPLORE & TRENDIO MAP VIEW -->
+      <section class="view" id="view-explore">
+        <div class="explore-toolbar">
+          <div class="search-box">
+            <span>🔍</span>
+            <input type="search" id="exploreSearchInput" placeholder="ابحث عن مكان، أثر، أو مستخدم (@)..." />
+          </div>
 
-      <!-- Permission / Error Overlay -->
-      <div id="cameraFallback" class="camera-fallback hidden">
-        <div class="fallback-card">
-          <div class="fallback-icon">📷</div>
-          <h2 id="fallbackTitle">تفعيل كاميرا TRENDIO</h2>
-          <p id="fallbackMessage">يرجى السماح بالوصول إلى الكاميرا لبدء التصوير المباشر على TRENDIO.</p>
-          <div class="fallback-actions">
-            <button id="retryCameraBtn" class="btn-primary" type="button">تشغيل الكاميرا</button>
+          <div class="explore-subtabs">
+            <button class="subtab active" data-subtab="map-panel">📍 TRENDIO MAP</button>
+            <button class="subtab" data-subtab="accounts-panel">👥 الحسابات</button>
+            <button class="subtab" data-subtab="places-panel">🏛️ الأماكن</button>
           </div>
         </div>
+
+        <!-- Subpanel A: Real Interactive Map -->
+        <div class="subpanel active" id="map-panel">
+          <div class="map-controls-bar">
+            <button class="chip-btn primary-chip" id="locateUserBtn">🎯 موقعي الحالي</button>
+            <button class="chip-btn" id="dropTraceModalBtn">➕ اترك أثراً هنا</button>
+            <label class="location-switch">
+              <input type="checkbox" id="locationSharingToggle" checked />
+              <span>مشاركة الموقع</span>
+            </label>
+          </div>
+
+          <div class="map-wrapper">
+            <div id="trendioMap"></div>
+            <div class="map-slogan-pill">«مو بس تنشر لحظتك، تترك أثراً في المكان.»</div>
+          </div>
+
+          <div class="map-bottom-hint">
+            اضغط على أي علامة صفراء في الخريطة لمشاهدة جميع الآثار الباقية في ذلك المكان.
+          </div>
+        </div>
+
+        <!-- Subpanel B: Accounts Discovery -->
+        <div class="subpanel" id="accounts-panel">
+          <div class="section-heading">حسابات مقترحة (بيانات تجريبية)</div>
+          <div id="accountsList" class="cards-stack"></div>
+        </div>
+
+        <!-- Subpanel C: Places Discovery -->
+        <div class="subpanel" id="places-panel">
+          <div class="section-heading">أماكن عليها آثار نشطة</div>
+          <div id="placesList" class="cards-stack"></div>
+        </div>
+      </section>
+
+      <!-- 3. CAMERA & CAPTURE VIEW -->
+      <section class="view" id="view-camera">
+        <div class="camera-viewport">
+          <video id="cameraStream" autoplay playsinline muted></video>
+          <canvas id="photoCanvas" class="hidden"></canvas>
+
+          <!-- Top Camera Overlay -->
+          <div class="cam-top-overlay">
+            <button class="cam-pill" id="camPrivacyBtn">
+              <span id="camPrivacyIcon">🌐</span>
+              <span id="camPrivacyLabel">عام</span>
+              <span>▾</span>
+            </button>
+
+            <div class="cam-mode-badge" id="camStatusBadge">الكاميرا الخلفية</div>
+
+            <button class="cam-pill" id="switchCamBtn">🔄 تبديل</button>
+          </div>
+
+          <!-- Camera Permission Fallback -->
+          <div class="cam-fallback hidden" id="camFallback">
+            <div class="fallback-box">
+              <div class="fallback-emoji">📷</div>
+              <h3>تشغيل كاميرا TRENDIO</h3>
+              <p id="camFallbackMsg">اضغط للسماح بالوصول إلى كاميرا iPhone والتصوير مباشرة.</p>
+              <button class="btn-yellow" id="retryCamBtn">تفعيل الكاميرا الآن</button>
+            </div>
+          </div>
+
+          <!-- Recording Timer -->
+          <div class="rec-indicator hidden" id="recIndicator">
+            <span class="rec-dot"></span>
+            <span id="recTimer">00:00</span>
+          </div>
+
+          <!-- Bottom Camera Controls -->
+          <div class="cam-bottom-overlay">
+            <div class="capture-mode-switch">
+              <button class="mode-btn active" data-mode="photo" id="modePhotoBtn">صورة</button>
+              <button class="mode-btn" data-mode="video" id="modeVideoBtn">فيديو</button>
+            </div>
+
+            <div class="shutter-row">
+              <button class="side-cam-btn" id="textTraceQuickBtn" title="أثر نصي">✍️ أثر نصي</button>
+
+              <button class="shutter-ring" id="mainShutterBtn" aria-label="التقاط">
+                <span class="shutter-core" id="shutterCore"></span>
+              </button>
+
+              <button class="side-cam-btn" id="attachGpsBtn" title="تحديد الموقع">📍 GPS</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. SHORT VIDEOS VIEW -->
+      <section class="view" id="view-videos">
+        <div class="reels-container" id="reelsContainer"></div>
+      </section>
+
+      <!-- 5. MESSAGES VIEW -->
+      <section class="view" id="view-messages">
+        <div class="proto-notice">
+          ⚠️ واجهة محادثات تجريبية محلية — الإرسال الفوري بين المستخدمين يتطلب خادم Backend وقاعدة بيانات.
+        </div>
+        <div class="chats-list" id="chatsList"></div>
+
+        <!-- Chat Thread Drawer -->
+        <div class="chat-thread hidden" id="chatThread">
+          <div class="chat-thread-header">
+            <button class="back-btn" id="closeChatBtn">→ رجوع</button>
+            <div>
+              <strong id="chatPeerName">المستخدم</strong>
+              <small id="chatPeerHandle">@user</small>
+            </div>
+          </div>
+          <div class="chat-messages" id="chatMessages"></div>
+          <form class="chat-input-bar" id="chatForm">
+            <input type="text" id="chatInput" placeholder="اكتب رسالة تجريبية..." required />
+            <button type="submit" class="btn-yellow">إرسال</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 6. PROFILE VIEW -->
+      <section class="view" id="view-profile">
+        <div class="profile-card">
+          <div class="profile-top">
+            <div class="avatar-ring">س</div>
+            <div class="profile-stats">
+              <div><strong id="statPosts">3</strong><span>منشور</span></div>
+              <div><strong id="statTraces">2</strong><span>أثر خريطة</span></div>
+              <div><strong>1,240</strong><span>متابع</span></div>
+              <div><strong>185</strong><span>يتابع</span></div>
+            </div>
+          </div>
+
+          <div class="profile-bio">
+            <h2>سيف الأسدي <span class="verified-dot">✓</span></h2>
+            <p class="handle">@saif_trendio</p>
+            <p class="bio-text">مو بس أنشر لحظتي، أترك أثري في كل مكان أزوره في بغداد والعراق 📍⚡</p>
+          </div>
+
+          <div class="profile-actions">
+            <button class="btn-yellow flex-1" id="openSettingsBtn">⚙️ إعدادات الحساب والخصوصية</button>
+            <button class="btn-dark" id="openArchitectureBtn">ℹ️ حالة النظام</button>
+          </div>
+        </div>
+
+        <div class="profile-tabs">
+          <button class="ptab active" data-ptab="my-traces">📍 آثاري على الخريطة</button>
+          <button class="ptab" data-ptab="my-posts">📸 منشوراتي</button>
+        </div>
+
+        <div id="profileContentList" class="cards-stack"></div>
+      </section>
+    </main>
+
+    <!-- Bottom 6-Tab Navigation -->
+    <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+      <button class="nav-item active" data-target="view-home">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">الرئيسية</span>
+      </button>
+      <button class="nav-item" data-target="view-explore">
+        <span class="nav-icon">🧭</span>
+        <span class="nav-label">استكشاف</span>
+      </button>
+      <button class="nav-item nav-camera" data-target="view-camera">
+        <span class="nav-icon">📸</span>
+        <span class="nav-label">التصوير</span>
+      </button>
+      <button class="nav-item" data-target="view-videos">
+        <span class="nav-icon">🎬</span>
+        <span class="nav-label">الفيديوهات</span>
+      </button>
+      <button class="nav-item" data-target="view-messages">
+        <span class="nav-icon">💬</span>
+        <span class="nav-label">الرسائل</span>
+      </button>
+      <button class="nav-item" data-target="view-profile">
+        <span class="nav-icon">👤</span>
+        <span class="nav-label">حسابي</span>
+      </button>
+    </nav>
+
+    <!-- MODAL: Publish Post / Leave Trace on TRENDIO MAP -->
+    <div class="modal-backdrop hidden" id="publishModal">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3>نشر لحظة / ترك أثر على الخريطة</h3>
+          <button class="close-modal-btn" id="closePublishModal">✕</button>
+        </div>
+
+        <div class="preview-media-box" id="publishMediaPreview"></div>
+
+        <form id="publishForm" class="modal-form">
+          <label>الوصف أو الرسالة في المكان</label>
+          <textarea id="postCaptionInput" rows="2" placeholder="اكتب وصفاً أو رسالة تبقى في هذا المكان..." required></textarea>
+
+          <label>المكان على TRENDIO MAP</label>
+          <select id="placeSelect">
+            <option value="current">📍 موقعي الجغرافي الحالي (GPS)</option>
+            <option value="0">🏟️ ملعب الشعب الدولي - بغداد</option>
+            <option value="1">📚 شارع المتنبي - بغداد</option>
+            <option value="2">🗼 برج بغداد - المأمون</option>
+            <option value="3">🌊 كورنيش أبو نؤاس - بغداد</option>
+          </select>
+
+          <div class="form-row-2">
+            <div>
+              <label>الخصوصية</label>
+              <select id="postPrivacySelect">
+                <option value="public">🌐 عام (الجميع)</option>
+                <option value="friends">👥 الأصدقاء فقط</option>
+                <option value="only_me">🔒 أنا فقط</option>
+              </select>
+            </div>
+            <div>
+              <label>التعليقات</label>
+              <select id="postCommentsSelect">
+                <option value="everyone">مسموحة للجميع</option>
+                <option value="friends">الأصدقاء فقط</option>
+                <option value="off">مغلقة</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="checkbox-line">
+            <input type="checkbox" id="leaveOnMapCheck" checked />
+            <span>ترك أثر دائم مرتبط بالمكان على TRENDIO MAP</span>
+          </label>
+
+          <button type="submit" class="btn-yellow full-width">نشر وترك الأثر الآن ⚡</button>
+        </form>
       </div>
+    </div>
 
-      <!-- Bottom Camera Controls -->
-      <div class="bottom-controls">
-        <div class="control-spacer" aria-hidden="true"></div>
+    <!-- MODAL: Place Traces Viewer (When clicking a pin on TRENDIO MAP) -->
+    <div class="modal-backdrop hidden" id="placeTracesModal">
+      <div class="modal-sheet tall-sheet">
+        <div class="modal-header">
+          <div>
+            <h3 id="placeModalTitle">اسم المكان</h3>
+            <small id="placeModalSubtitle" class="yellow-text">الآثار الباقية في هذا المكان</small>
+          </div>
+          <button class="close-modal-btn" id="closePlaceTracesModal">✕</button>
+        </div>
 
-        <!-- Main Shutter Button -->
-        <button id="shutterBtn" class="shutter-btn" type="button" aria-label="التقاط صورة">
-          <span class="shutter-inner"></span>
-        </button>
+        <div id="placeTracesList" class="cards-stack"></div>
 
-        <!-- Switch Camera Button -->
-        <button id="switchCameraBtn" class="side-control" type="button" aria-label="تبديل الكاميرا">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4"></path>
-            <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"></path>
-          </svg>
-          <span>تبديل</span>
-        </button>
+        <button class="btn-yellow full-width" id="addTraceToThisPlaceBtn">➕ أضف أثرك في هذا المكان</button>
       </div>
-    </section>
+    </div>
 
-    <!-- Captured Image Preview -->
-    <section id="previewStage" class="preview-stage hidden" aria-label="معاينة الصورة">
-      <img id="previewImage" alt="معاينة الصورة" />
-
-      <div class="preview-top-bar">
-        <button id="retakeBtn" class="icon-pill-btn" type="button" aria-label="إغلاق المعاينة">
-          ✕ إعادة
-        </button>
-
-        <button id="previewPrivacyBtn" class="privacy-pill" type="button">
-          <span id="previewPrivacyIcon">🌐</span>
-          <span id="previewPrivacyLabel">عام</span>
-          <span>▾</span>
-        </button>
+    <!-- MODAL: Story Viewer -->
+    <div class="modal-backdrop hidden" id="storyModal">
+      <div class="story-viewer">
+        <div class="story-progress"><div class="story-bar-fill"></div></div>
+        <div class="story-top">
+          <strong id="storyUserTitle">قصة</strong>
+          <button class="close-modal-btn" id="closeStoryModal">✕</button>
+        </div>
+        <div class="story-body" id="storyBody"></div>
       </div>
+    </div>
 
-      <div class="preview-bottom-bar">
-        <button id="saveImageBtn" class="btn-secondary save-btn" type="button">
-          ⬇ حفظ الصورة
-        </button>
-        <button id="readyPostBtn" class="btn-primary post-btn" type="button">
-          جاهز للنشر (<span id="postPrivacyText">عام</span>)
-        </button>
+    <!-- MODAL: Live Stream Demo -->
+    <div class="modal-backdrop hidden" id="liveModal">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3>🔴 البث المباشر (نموذج تجريبي)</h3>
+          <button class="close-modal-btn" id="closeLiveModal">✕</button>
+        </div>
+        <p class="muted-p">
+          البث المباشر الحقيقي لآلاف المشاهدين يتطلب خادم وسائط مثل <strong>WebRTC / LiveKit / Agora</strong>. في هذه النسخة التجريبية يمكنك معاينة واجهة البث والتفاعل المحلي.
+        </p>
+        <div class="live-sim-box">
+          <div class="live-badge-row">
+            <span class="live-pill">LIVE • مباشر</span>
+            <span>👁️ 148 مشاهد تجريبي</span>
+          </div>
+          <p><strong>@ali_baghdad:</strong> بث مباشر من أجواء ملعب الشعب الدولي 🔥</p>
+        </div>
+        <button class="btn-yellow full-width" id="closeLiveOkBtn">فهمت</button>
       </div>
-    </section>
+    </div>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-  </main>
+    <!-- MODAL: Privacy & System Transparency -->
+    <div class="modal-backdrop hidden" id="systemModal">
+      <div class="modal-sheet tall-sheet">
+        <div class="modal-header">
+          <h3>إعدادات الخصوصية وحالة النظام</h3>
+          <button class="close-modal-btn" id="closeSystemModal">✕</button>
+        </div>
 
+        <div class="settings-box">
+          <h4>إعدادات الخصوصية (محفوظة محلياً)</h4>
+          <label class="checkbox-line">
+            <input type="checkbox" id="settingShareLocation" checked />
+            <span>السماح بتحديد الموقع الجغرافي لـ TRENDIO MAP</span>
+          </label>
+          <label class="checkbox-line">
+            <input type="checkbox" id="settingAllowTraceComments" checked />
+            <span>السماح بالتعليق على آثاري في الأماكن</span>
+          </label>
+        </div>
+
+        <div class="transparency-box">
+          <h4>الشفافية التقنية: ما يعمل فعلياً وما هو تجريبي</h4>
+          <ul class="status-list">
+            <li><span class="badge-real">يعمل فعلياً</span> <strong>كاميرا iPhone:</strong> فتح الكاميرا الخلفية/الأمامية والتقاط الصور وتسجيل الفيديو محلياً عبر Safari HTTPS.</li>
+            <li><span class="badge-real">يعمل فعلياً</span> <strong>TRENDIO MAP + GPS:</strong> خريطة تفاعلية حقيقية وتحديد موقعك الفعلي وإضافة آثار وحفظها في ذاكرة المتصفح (LocalStorage).</li>
+            <li><span class="badge-proto">تجريبي محلي</span> <strong>الحسابات والمتابعة:</strong> بيانات تجريبية محفوظة على جهازك فقط؛ المزامنة بين المستخدمين تحتاج <strong>Firebase / Supabase</strong>.</li>
+            <li><span class="badge-proto">تجريبي محلي</span> <strong>الرسائل الخاصة:</strong> محاكاة واجهة دردشة محلية؛ الإرسال الفوري يحتاج <strong>WebSockets / Realtime DB</strong>.</li>
+            <li><span class="badge-proto">تجريبي محلي</span> <strong>البث المباشر:</strong> واجهة عرض تجريبية؛ البث الحي يحتاج خادم فيديو <strong>WebRTC / HLS</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast hidden" id="toast"></div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="app.js"></script>
 </body>
 </html>
