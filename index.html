@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0A0A0A" />
+  <title>TRENDIO</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand-badge">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1 class="brand-name">TRENDIO</h1>
+      </div>
+
+      <button id="privacyToggleBtn" class="privacy-pill" type="button" aria-label="تحديد الخصوصية">
+        <span class="privacy-icon" id="privacyIcon">🌐</span>
+        <span class="privacy-label" id="privacyLabel">عام</span>
+        <span class="privacy-chevron">▾</span>
+      </button>
+    </header>
+
+    <!-- Privacy Dropdown Sheet -->
+    <section id="privacyMenu" class="privacy-menu hidden" aria-label="خيارات الخصوصية">
+      <p class="privacy-menu-title">من يمكنه مشاهدة اللقطة؟</p>
+      <button class="privacy-option active" type="button" data-value="public" data-label="عام" data-icon="🌐">
+        <span class="opt-main">
+          <span class="opt-icon">🌐</span>
+          <span>
+            <strong>عام</strong>
+            <small>يظهر للجميع على TRENDIO</small>
+          </span>
+        </span>
+        <span class="opt-check">✓</span>
+      </button>
+
+      <button class="privacy-option" type="button" data-value="friends" data-label="الأصدقاء" data-icon="👥">
+        <span class="opt-main">
+          <span class="opt-icon">👥</span>
+          <span>
+            <strong>الأصدقاء</strong>
+            <small>المتابعون والأصدقاء فقط</small>
+          </span>
+        </span>
+        <span class="opt-check">✓</span>
+      </button>
+
+      <button class="privacy-option" type="button" data-value="only_me" data-label="أنا فقط" data-icon="🔒">
+        <span class="opt-main">
+          <span class="opt-icon">🔒</span>
+          <span>
+            <strong>أنا فقط</strong>
+            <small>محفوظ بشكل خاص لك</small>
+          </span>
+        </span>
+        <span class="opt-check">✓</span>
+      </button>
+    </section>
+
+    <!-- Live Camera View -->
+    <section id="cameraStage" class="camera-stage">
+      <video id="cameraVideo" autoplay playsinline muted></video>
+      <canvas id="captureCanvas" class="hidden"></canvas>
+
+      <!-- Permission / Error Overlay -->
+      <div id="cameraFallback" class="camera-fallback hidden">
+        <div class="fallback-card">
+          <div class="fallback-icon">📷</div>
+          <h2 id="fallbackTitle">تفعيل كاميرا TRENDIO</h2>
+          <p id="fallbackMessage">يرجى السماح بالوصول إلى الكاميرا لبدء التصوير المباشر على TRENDIO.</p>
+          <div class="fallback-actions">
+            <button id="retryCameraBtn" class="btn-primary" type="button">تشغيل الكاميرا</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Camera Controls -->
+      <div class="bottom-controls">
+        <div class="control-spacer" aria-hidden="true"></div>
+
+        <!-- Main Shutter Button -->
+        <button id="shutterBtn" class="shutter-btn" type="button" aria-label="التقاط صورة">
+          <span class="shutter-inner"></span>
+        </button>
+
+        <!-- Switch Camera Button -->
+        <button id="switchCameraBtn" class="side-control" type="button" aria-label="تبديل الكاميرا">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4"></path>
+            <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"></path>
+          </svg>
+          <span>تبديل</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Captured Image Preview -->
+    <section id="previewStage" class="preview-stage hidden" aria-label="معاينة الصورة">
+      <img id="previewImage" alt="معاينة الصورة" />
+
+      <div class="preview-top-bar">
+        <button id="retakeBtn" class="icon-pill-btn" type="button" aria-label="إغلاق المعاينة">
+          ✕ إعادة
+        </button>
+
+        <button id="previewPrivacyBtn" class="privacy-pill" type="button">
+          <span id="previewPrivacyIcon">🌐</span>
+          <span id="previewPrivacyLabel">عام</span>
+          <span>▾</span>
+        </button>
+      </div>
+
+      <div class="preview-bottom-bar">
+        <button id="saveImageBtn" class="btn-secondary save-btn" type="button">
+          ⬇ حفظ الصورة
+        </button>
+        <button id="readyPostBtn" class="btn-primary post-btn" type="button">
+          جاهز للنشر (<span id="postPrivacyText">عام</span>)
+        </button>
+      </div>
+    </section>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
